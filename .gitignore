@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+config.py
+.env
+static/generated/
+test*.py
+test_image.png

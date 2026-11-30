@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>白日梦 · DAYDREAM</title>
+  <style>
+    :root {
+      --paper: #f7f2e8;
+      --paper-deep: #efe8da;
+      --ink: #191713;
+      --muted: #8b8377;
+      --line: rgba(25, 23, 19, 0.14);
+      --line-strong: rgba(25, 23, 19, 0.3);
+      --red: #c24e3a;
+      --blue: #dce7ec;
+      --serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+      --mono: "Cascadia Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    ::selection { background: rgba(194, 78, 58, 0.18); }
+
+    /* ---------------- 顶栏 ---------------- */
+    .masthead {
+      flex: none;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line-strong);
+      background: var(--paper);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      align-self: center;
+    }
+
+    .name {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1;
+    }
+
+    .en {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.24em;
+      color: var(--muted);
+    }
+
+    .issue {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .status { display: inline-flex; align-items: center; gap: 7px; }
+    .status i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .tabs { display: none; }
+
+    /* ---------------- 主体 ---------------- */
+    .app {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 400px minmax(0, 1fr);
+    }
+
+    /* ---------------- 对话 ---------------- */
+    .chat {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .chat-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 26px 24px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(25, 23, 19, 0.18) transparent;
+    }
+
+    .chat-scroll::-webkit-scrollbar { width: 5px; }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(25, 23, 19, 0.18);
+      border-radius: 999px;
+    }
+
+    .kicker {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--red);
+    }
+
+    .intro h2 {
+      margin: 14px 0 0;
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+      text-wrap: pretty;
+    }
+
+    .lede {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.95;
+      text-wrap: pretty;
+    }
+
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 20px;
+    }
+
+    .samples button {
+      padding: 6px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: transparent;
+      font-size: 11.5px;
+      color: var(--ink);
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .samples button:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(194, 78, 58, 0.04);
+    }
+
+    #messages {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    .msg { max-width: 94%; animation: rise 0.35s ease; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      padding: 10px 14px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    .msg.user p { margin: 0; font-size: 13px; line-height: 1.7; }
+
+    .msg.bot { align-self: flex-start; }
+
+    .who {
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      color: var(--red);
+    }
+
+    .msg.bot p,
+    .msg.error p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      text-wrap: pretty;
+    }
+
+    .msg.error p { color: var(--red); }
+
+    .composer {
+      flex: none;
+      padding: 12px 22px 18px;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 6px;
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 14px;
+    }
+
+    .composer input::placeholder { color: var(--muted); }
+    .composer input:disabled { opacity: 0.45; }
+
+    .send {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .send:hover:not(:disabled) { background: var(--red); border-color: var(--red); }
+    .send:disabled { opacity: 0.35; }
+
+    .hint {
+      margin: 8px 0 0;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* ---------------- 画面 ---------------- */
+    .stage {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 32px 34px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(25, 23, 19, 0.18) transparent;
+    }
+
+    .stage::-webkit-scrollbar { width: 5px; }
+    .stage::-webkit-scrollbar-thumb {
+      background: rgba(25, 23, 19, 0.18);
+      border-radius: 999px;
+    }
+
+    .stage-inner { max-width: 980px; margin: 0 auto; }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .ratio { display: flex; gap: 16px; }
+
+    .ratio button {
+      padding: 0 0 2px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: none;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--muted);
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .ratio button:hover { color: var(--ink); }
+    .ratio button.active { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .frame-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: min(100%, 46vh);
+      margin: 26px auto 0;
+    }
+
+    .frame-wrap[data-ratio="1:1"] { width: min(100%, 50vh); }
+    .frame-wrap[data-ratio="3:2"] { width: min(100%, 70vh); }
+
+    .frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid var(--ink);
+      box-shadow: 0 24px 50px -42px rgba(25, 23, 19, 0.55);
+    }
+
+    .frame[data-ratio="1:1"] { aspect-ratio: 1 / 1; }
+    .frame[data-ratio="3:2"] { aspect-ratio: 3 / 2; }
+
+    .frame-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-deep);
+    }
+
+    .frame-inner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .frame-empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 0;
+      text-align: center;
+      background:
+        repeating-linear-gradient(135deg, rgba(25, 23, 19, 0.018) 0 2px, transparent 2px 7px);
+    }
+
+    .sun {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      margin-bottom: 20px;
+      border: 1px solid var(--red);
+      border-radius: 50%;
+    }
+
+    .sun::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(194, 78, 58, 0.3);
+      border-radius: 50%;
+    }
+
+    .frame-empty p {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 18px;
+      letter-spacing: 0.16em;
+    }
+
+    .frame-empty span {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .caption {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    #captionTitle {
+      font-family: var(--serif);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    /* ---------------- 配方 ---------------- */
+    .recipe {
+      margin-top: 30px;
+      padding-top: 12px;
+      border-top: 1px solid var(--ink);
+    }
+
+    .recipe-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .recipe-body {
+      margin-top: 12px;
+      min-height: 88px;
+      font-family: var(--serif);
+      font-size: 15px;
+      line-height: 2;
+    }
+
+    .placeholder {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 12px;
+      line-height: 2;
+      color: var(--muted);
+    }
+
+    .recipe-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .recipe-foot span {
+      font-size: 10px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .generate {
+      flex: none;
+      padding: 10px 18px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .generate:hover:not(:disabled) {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .generate:disabled { opacity: 0.25; }
+
+    /* ---------------- 手机 ---------------- */
+    @media (max-width: 900px) {
+      .masthead { height: 56px; padding: 0 16px; }
+      .issue, .status { display: none; }
+      .name { font-size: 18px; }
+      .en { display: none; }
+
+      .tabs {
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+      }
+
+      .tabs button {
+        padding: 4px 11px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .tabs button.active { background: var(--ink); color: var(--paper); }
+
+      .app { display: block; position: relative; }
+      .chat, .stage { height: 100%; }
+      body[data-tab="chat"] .stage { display: none; }
+      body[data-tab="stage"] .chat { display: none; }
+
+      .chat-scroll { padding: 22px 18px 10px; }
+      .composer { padding: 10px 16px 14px; }
+      .intro h2 { font-size: 26px; }
+
+      .stage { padding: 16px 16px 26px; }
+      .frame-wrap,
+      .frame-wrap[data-ratio="1:1"],
+      .frame-wrap[data-ratio="3:2"] { width: min(100%, 50vh); }
+      .stage-head { padding-bottom: 8px; }
+      .recipe-foot span { display: none; }
+      .recipe-foot { justify-content: flex-end; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+    @media (min-width: 1200px) {
+  .stage-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 36px;
+    max-width: 900px;
+    align-items: start;
+  }
+
+  .stage-head {
+    grid-column: 1 / -1;
+  }
+
+  .frame-wrap {
+    grid-column: 1;
+    width: min(100%, 50vh);
+    margin: 18px auto 0;
+  }
+
+  .recipe {
+    grid-column: 2;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .recipe-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .generate {
+    width: 100%;
+  }
+}
+.questions {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.question .q-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.q-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.q-options button {
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 11.5px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.q-options button:hover:not(:disabled) {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.q-options button:disabled {
+  opacity: 0.35;
+}
+
+.recipe-line {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.recipe-line span {
+  padding-top: 4px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+.recipe-line p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.85;
+}
+.new-page {
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.new-page:hover {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+.result-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.result-tools button {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.result-tools button:hover {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+  </style>
+</head>
+<body data-tab="chat">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="dot"></span>
+      <span class="name">白日梦</span>
+      <span class="en">DAYDREAM</span>
+    </div>
+
+    <p class="issue">NO.01 / 把一句话，做成一张照片</p>
+
+    <div class="meta">
+            <button type="button" class="new-page" id="newBtn">新的一页</button>
+      <span class="status"><i></i>已连接</span>
+      <div class="tabs">
+        <button type="button" data-tab-btn="chat" class="active">对话</button>
+        <button type="button" data-tab-btn="stage">画面</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+    <section class="chat">
+      <div class="section-head">
+        <span class="label">01 / 对话</span>
+        <span class="label">Prompt Director</span>
+      </div>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="intro">
+          <p class="kicker">STEP 01 — 说一个念头</p>
+          <h2>先随口说一句，<br>剩下的交给导演。</h2>
+          <p class="lede">它会自己判断画面里缺了什么，一次只问两三个问题，再把你的回答写成能出片的提示词。</p>
+
+          <div class="samples">
+            <button type="button" data-sample="一只猫">一只猫</button>
+            <button type="button" data-sample="雨夜的便利店">雨夜的便利店</button>
+            <button type="button" data-sample="外婆的厨房">外婆的厨房</button>
+            <button type="button" data-sample="赛博朋克重庆">赛博朋克重庆</button>
+          </div>
+        </div>
+
+        <div id="messages"></div>
+      </div>
+
+      <form class="composer" id="form">
+        <div class="composer-row">
+          <input id="input" placeholder="说一个念头，比如：一只猫" autocomplete="off">
+          <button class="send" type="submit" aria-label="发送">↑</button>
+        </div>
+        <p class="hint">ENTER 发送 · SHIFT + ENTER 换行</p>
+      </form>
+    </section>
+
+    <section class="stage">
+      <div class="stage-inner">
+        <div class="stage-head">
+          <span class="label">02 / 画面</span>
+          <div class="ratio">
+            <button type="button" data-ratio="1:1">1:1</button>
+            <button type="button" data-ratio="2:3" class="active">2:3</button>
+            <button type="button" data-ratio="3:2">3:2</button>
+          </div>
+        </div>
+
+        <div class="frame-wrap" id="frameWrap" data-ratio="2:3">
+          <div class="frame" id="frame" data-ratio="2:3">
+            <div class="frame-inner">
+              <div class="frame-empty" id="frameEmpty">
+                <div class="sun"></div>
+                <p>等待第一帧</p>
+                <span>从左边说一个念头开始</span>
+              </div>
+              <img id="frameImg" alt="生成的画面" hidden>
+            </div>
+          </div>
+
+          <div class="caption">
+            <span id="captionTitle">未命名</span>
+            <span id="captionMeta">—</span>
+          </div>
+        </div>
+                  <div class="result-tools">
+            <button type="button" id="copyBtn" hidden>复制提示词</button>
+            <button type="button" id="downloadBtn" hidden>下载图片</button>
+          </div>
+
+        <div class="recipe">
+          <div class="recipe-head">
+            <span class="label">03 / 配方</span>
+            <span class="label">The Recipe</span>
+          </div>
+
+          <div class="recipe-body" id="recipeBody">
+            <p class="placeholder">导演还在整理画面。先回答它的问题，这里会出现完整的提示词。</p>
+          </div>
+
+          <div class="recipe-foot">
+            <span id="recipeNote">光线、镜头、材质，都会写进去。</span>
+            <button class="generate" id="generateBtn" disabled>生成画面</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const messages = document.getElementById("messages");
+    const chatScroll = document.getElementById("chatScroll");
+    const intro = document.querySelector(".intro");
+    const frame = document.getElementById("frame");
+    const frameWrap = document.getElementById("frameWrap");
+    let currentPrompt = "";
+let currentTitle = "";
+let currentSize = "1024x1536";
+
+    function addMessage(text, role) {
+      if (intro) intro.hidden = true;
+
+      const item = document.createElement("div");
+      item.className = "msg " + role;
+
+      if (role === "bot" || role === "error") {
+        const who = document.createElement("div");
+        who.className = "who";
+        who.textContent = role === "error" ? "错误" : "导演";
+        item.appendChild(who);
+      }
+
+      const p = document.createElement("p");
+      p.textContent = text;
+      item.appendChild(p);
+
+            messages.appendChild(item);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      return item;
+    }
+    function addQuestions(parent, questions) {
+      const box = document.createElement("div");
+      box.className = "questions";
+
+      questions.forEach(function (q) {
+        const item = document.createElement("div");
+        item.className = "question";
+
+        const title = document.createElement("p");
+        title.className = "q-title";
+        title.textContent = q.q;
+        item.appendChild(title);
+
+        const opts = document.createElement("div");
+        opts.className = "q-options";
+
+        (q.options || []).forEach(function (option) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = option;
+
+          button.addEventListener("click", function () {
+            box.querySelectorAll("button").forEach(function (b) {
+              b.disabled = true;
+            });
+            input.value = option;
+            form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+          });
+
+          opts.appendChild(button);
+        });
+
+        item.appendChild(opts);
+        box.appendChild(item);
+      });
+
+      parent.appendChild(box);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    function showPrompt(prompt, title) {
+      const body = document.getElementById("recipeBody");
+      body.textContent = "";
+
+      const parts = prompt.split(/[，,；;]/).map(function (s) {
+        return s.trim();
+      }).filter(Boolean);
+
+      parts.forEach(function (part, index) {
+        const line = document.createElement("div");
+        line.className = "recipe-line";
+
+        const no = document.createElement("span");
+        no.textContent = String(index + 1).padStart(2, "0");
+
+        const text = document.createElement("p");
+        text.textContent = part;
+
+        line.appendChild(no);
+        line.appendChild(text);
+        body.appendChild(line);
+      });
+
+      currentPrompt = prompt;
+            document.getElementById("copyBtn").hidden = false;
+      currentTitle = title || "未命名";
+      document.getElementById("generateBtn").disabled = false;
+      document.getElementById("generateBtn").textContent = "生成画面";
+      document.getElementById("recipeNote").textContent = "提示词已就绪，可以生成画面。";
+
+      if (title) {
+        document.getElementById("captionTitle").textContent = title;
+      }
+    }
+
+        async function generateImage() {
+      if (!currentPrompt) return;
+
+      const button = document.getElementById("generateBtn");
+      const empty = document.getElementById("frameEmpty");
+      const image = document.getElementById("frameImg");
+      const note = document.getElementById("recipeNote");
+
+      button.disabled = true;
+      button.textContent = "正在冲洗…";
+      note.textContent = "正在调用 gpt-image-2.6，通常需要 20–60 秒。";
+      empty.hidden = false;
+      empty.querySelector("p").textContent = "正在冲洗";
+      empty.querySelector("span").textContent = "请稍候，不要刷新页面";
+      image.hidden = true;
+
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: currentPrompt, size: currentSize })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+          throw new Error(data.error || "HTTP " + response.status);
+        }
+
+        image.src = data.url;
+        image.hidden = false;
+        empty.hidden = true;
+        document.getElementById("captionTitle").textContent = currentTitle;
+        document.getElementById("captionMeta").textContent = "gpt-image-2.6 · " + currentSize;
+        button.textContent = "再生成一张";
+                document.getElementById("downloadBtn").hidden = false;
+        button.disabled = false;
+        note.textContent = "已出片，保存在 static/generated/";
+
+        if (window.matchMedia("(max-width: 900px)").matches) {
+          document.body.dataset.tab = "stage";
+        }
+      } catch (error) {
+        empty.hidden = false;
+        empty.querySelector("p").textContent = "出图失败";
+        empty.querySelector("span").textContent = error.message;
+        button.textContent = "重新生成";
+        button.disabled = false;
+        note.textContent = "出图失败：" + error.message;
+      }
+    }
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      addMessage(text, "user");
+      input.value = "";
+      input.disabled = true;
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.reply || "HTTP " + response.status);
+        }
+
+        const isError = typeof data.reply === "string" &&
+          (data.reply.startsWith("模型返回错误") || data.reply.startsWith("调用模型失败"));
+
+        const messageEl = addMessage(data.reply, isError ? "error" : "bot");
+
+if (data.questions && data.questions.length) {
+  addQuestions(messageEl, data.questions);
+}
+
+if (data.prompt) {
+  showPrompt(data.prompt, data.title);
+}
+      } catch (error) {
+        addMessage("请求失败：" + error.message, "error");
+      } finally {
+        input.disabled = false;
+        input.focus();
+      }
+    });
+
+    document.querySelectorAll("[data-sample]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        input.value = button.dataset.sample;
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      });
+    });
+
+    document.querySelectorAll(".ratio button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.querySelectorAll(".ratio button").forEach(function (item) {
+          item.classList.remove("active");
+        });
+        button.classList.add("active");
+        frame.dataset.ratio = button.dataset.ratio;
+        frameWrap.dataset.ratio = button.dataset.ratio;
+                const sizes = { "1:1": "1024x1024", "2:3": "1024x1536", "3:2": "1536x1024" };
+        currentSize = sizes[button.dataset.ratio];
+      });
+    });
+
+    document.querySelectorAll("[data-tab-btn]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        document.body.dataset.tab = button.dataset.tabBtn;
+        document.querySelectorAll("[data-tab-btn]").forEach(function (item) {
+          item.classList.toggle("active", item === button);
+        });
+      });
+    });
+    document.getElementById("generateBtn").addEventListener("click", generateImage);
+        async function resetApp() {
+      try {
+        await fetch("/api/reset", { method: "POST" });
+      } catch (error) {
+        // 后端没开也不影响页面重置
+      }
+
+      messages.textContent = "";
+      intro.hidden = false;
+
+      document.getElementById("recipeBody").innerHTML =
+        '<p class="placeholder">导演还在整理画面。先回答它的问题，这里会出现完整的提示词。</p>';
+
+      const generateBtn = document.getElementById("generateBtn");
+      generateBtn.disabled = true;
+      generateBtn.textContent = "生成画面";
+      document.getElementById("recipeNote").textContent = "光线、镜头、材质，都会写进去。";
+
+      const image = document.getElementById("frameImg");
+      image.hidden = true;
+      image.removeAttribute("src");
+
+      const empty = document.getElementById("frameEmpty");
+      empty.hidden = false;
+      empty.querySelector("p").textContent = "等待第一帧";
+      empty.querySelector("span").textContent = "从左边说一个念头开始";
+
+      document.getElementById("captionTitle").textContent = "未命名";
+      document.getElementById("captionMeta").textContent = "—";
+
+      currentPrompt = "";
+            document.getElementById("copyBtn").hidden = true;
+      document.getElementById("downloadBtn").hidden = true;
+      currentTitle = "";
+      currentSize = "1024x1536";
+
+      frame.dataset.ratio = "2:3";
+      frameWrap.dataset.ratio = "2:3";
+      document.querySelectorAll(".ratio button").forEach(function (button) {
+        button.classList.toggle("active", button.dataset.ratio === "2:3");
+      });
+
+      document.body.dataset.tab = "chat";
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+    }
+
+    document.getElementById("newBtn").addEventListener("click", resetApp);
+        async function copyPrompt() {
+      if (!currentPrompt) return;
+
+      try {
+        await navigator.clipboard.writeText(currentPrompt);
+        const button = document.getElementById("copyBtn");
+        button.textContent = "已复制";
+        setTimeout(function () {
+          button.textContent = "复制提示词";
+        }, 1500);
+      } catch (error) {
+        document.getElementById("recipeNote").textContent = "复制失败，请手动选中配方。";
+      }
+    }
+
+    function downloadImage() {
+      const image = document.getElementById("frameImg");
+      if (!image.src) return;
+
+      const ext = image.src.split(".").pop().split("?")[0] || "png";
+      const link = document.createElement("a");
+      link.href = image.src;
+      link.download = (currentTitle || "白日梦") + "." + ext;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", copyPrompt);
+    document.getElementById("downloadBtn").addEventListener("click", downloadImage);
+  </script>
+</body>
+</html>
